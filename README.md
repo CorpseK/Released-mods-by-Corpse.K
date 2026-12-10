@@ -7,7 +7,7 @@ Source code of my SKSE plugins released on Nexus Mods. All are licensed under th
 | Folder | Nexus name | Version |
 |---|---|---|
 | [FollowerOutfitUnlock](FollowerOutfitUnlock/) | Wear What I Gave You - Follower Outfit Unlock | 1.0.0 |
-| [ImmersiveRecruit](ImmersiveRecruit/) | Immersive Recruit | 1.2.0 |
+| [ImmersiveRecruit](ImmersiveRecruit/) | Immersive Recruit | 1.0.3 |
 
 ## Building (Windows)
 
