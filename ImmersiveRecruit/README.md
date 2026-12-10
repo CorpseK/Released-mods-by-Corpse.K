@@ -87,7 +87,7 @@ cannot tell them apart from NPCs that were Essential in the first place.
 
 GPL-3.0 (see `LICENSE` in the repository root), because the plugin is built with CommonLibSSE-NG, which is GPL-3.
 `package.ps1` puts the license into the FOMOD zip as `Core/SKSE/Plugins/ImmersiveRecruit-LICENSE.txt`.
-Source: https://github.com/CorpseK/skyrim-skse-plugins/tree/main/ImmersiveRecruit. On Nexus, all permission options must be open (required by GPL-3).
+Source: https://github.com/CorpseK/Released-mods-by-Corpse.K/tree/main/ImmersiveRecruit. On Nexus, all permission options must be open (required by GPL-3).
 
 ## Changelog
 - 1.2.0: Choose Protected or Essential for followers (`iProtection`, replaces `bProtected`; old INIs keep working).

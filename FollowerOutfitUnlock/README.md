@@ -64,7 +64,7 @@ what you give them, even after you part ways.
 ## License and source
 
 GPL-3.0 (see `LICENSE` in the repository root), because the plugin is built with CommonLibSSE-NG, which is GPL-3.
-The release zip contains the license as `SKSE/Plugins/FollowerOutfitUnlock-LICENSE.txt`. Source: https://github.com/CorpseK/skyrim-skse-plugins/tree/main/FollowerOutfitUnlock.
+The release zip contains the license as `SKSE/Plugins/FollowerOutfitUnlock-LICENSE.txt`. Source: https://github.com/CorpseK/Released-mods-by-Corpse.K/tree/main/FollowerOutfitUnlock.
 On Nexus, all permission options must be open (required by GPL-3).
 
 ## Log
