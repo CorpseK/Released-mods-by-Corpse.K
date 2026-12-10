@@ -1,6 +1,6 @@
 # Follower Outfit Unlock
 
-Released on Nexus as **Wear What I Gave You** 1.0.0 (= internal test build 1.1.0). Nexus text: `nexus-description.txt`.
+Released on Nexus as **Wear What I Gave You** 1.0.0 (= internal test build 1.1.0).
 
 SKSE plugin, no ESP. A follower's default outfit becomes normal gear you can trade, and they keep wearing
 what you give them, even after you part ways.
