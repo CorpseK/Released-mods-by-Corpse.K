@@ -36,7 +36,8 @@ Ordinary NPCs have a fixed level, so they fall behind quickly as followers. Whil
 ## Requirements
 - [SKSE64](https://skse.silverlock.org/)
 - [Address Library for SKSE Plugins](https://www.nexusmods.com/skyrimspecialedition/mods/32444)
-- Built for SE 1.5.97, AE 1.6.x and AE 1.7.x (1.7.104) with the maintained CommonLibSSE-NG fork (alandtse/CommonLibVR v16.12.0). Needs the Address Library file for your exact game version. Version 1.0.2 (Nexus) tested in-game on 1.6.1170 and 1.7.104.
+- On Skyrim VR: SKSEVR and [VR Address Library for SKSEVR](https://www.nexusmods.com/skyrimspecialedition/mods/58101) instead
+- Built for SE 1.5.97, AE 1.6.x, AE 1.7.x (1.7.104) and VR 1.4.15 (from 1.0.4, VR not tested in-game yet) with the maintained CommonLibSSE-NG fork (alandtse/CommonLibVR v16.12.0). Needs the Address Library file for your exact game version. Version 1.0.2 (Nexus) tested in-game on 1.6.1170 and 1.7.104.
 
 ## Installation
 Install with your mod manager. The FOMOD installer asks for the follower protection: **Protected** or **Essential**.
@@ -93,6 +94,7 @@ Source: https://github.com/CorpseK/Released-mods-by-Corpse.K/tree/main/Immersive
 Versions follow Nexus. Older builds used internal numbers: Nexus 1.0.3 = internal 1.2.0, Nexus 1.0.2 = internal 1.1.0;
 entries below 1.0.2 are internal numbers.
 
+- 1.0.4: Skyrim VR support (one DLL for SE, AE and VR).
 - 1.0.3 (internal 1.2.0): Choose Protected or Essential for followers (`iProtection`, replaces `bProtected`; old INIs keep working).
   FOMOD installer.
 - 1.0.2 (internal 1.1.0): Check on activation instead of only when the dialogue menu opens, so NPCs that only greet you (no dialogue
