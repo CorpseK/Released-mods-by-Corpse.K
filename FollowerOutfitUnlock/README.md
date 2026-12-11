@@ -9,7 +9,7 @@ what you give them, even after you part ways.
 
 - **Tradeable default outfit**: talk to a follower (or load a save with followers) and their outfit pieces show up
   in the trade menu. Take them, swap them, sell them.
-- **They wear your copy**: give a follower an enchanted or tempered copy of something they are already wearing and
+- **They wear your copy**: give a follower (through the trade menu) an enchanted or tempered copy of something they are already wearing and
   they put on exactly that copy, instead of ignoring it because the base item is the same.
 - **No outfit resets**: the game no longer puts the original outfit back on when you change cells.
 - **Dressed after dismissal**: the armor a follower wears while following you is remembered. Non-followers normally
@@ -82,6 +82,9 @@ starts with `FollowerOutfitUnlock v1-0-0-0`; older internal builds show `v1-1-0-
 
 ## History
 
+- Nexus 1.0.2: only gear given through the trade / gift / barter menu is equipped; items moved by scripts (possession,
+  stripping, storage mods) are left alone. Hidden items (non-playable or nameless: skins, tokens, body proxies) are
+  never remembered or put back on; sets saved by older versions are cleaned up on load.
 - Nexus 1.0.1: Skyrim VR support (one DLL for SE, AE and VR). 1.0.0 was built without VR, so on VR the
   outfit never showed up in the trade menu.
 - Nexus 1.0.0: public release of 1.1.0 (plugin version reset to 1.0.0).

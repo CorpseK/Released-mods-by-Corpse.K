@@ -268,6 +268,27 @@ namespace
 
 	// ---- Remember / restore what a released follower wears ---------------------------------
 
+	// Gear the player can see and trade: playable, named armor or weapon. Hidden items other mods put on
+	// actors (skins, tokens, body proxies such as a possession mod's copy of the player's look) are
+	// non-playable or nameless, never show up in the trade menu, and must not be remembered or re-equipped.
+	bool IsTradeableGear(const RE::TESForm* a_form)
+	{
+		if (!a_form || !(a_form->IsArmor() || a_form->IsWeapon()) || !a_form->GetPlayable()) {
+			return false;
+		}
+		const char* name = a_form->GetName();
+		return name && *name;
+	}
+
+	// A real gift goes through a menu (trade / gift / barter). Items moved by scripts while no such
+	// menu is open (possession, stripping, storage mods) are not "the player gave this to wear".
+	bool IsGiftMenuOpen()
+	{
+		const auto ui = RE::UI::GetSingleton();
+		return ui && (ui->IsMenuOpen(RE::ContainerMenu::MENU_NAME) || ui->IsMenuOpen(RE::GiftMenu::MENU_NAME) ||
+						 ui->IsMenuOpen(RE::BarterMenu::MENU_NAME));
+	}
+
 	bool IsWornList(const RE::ExtraDataList* a_xList)
 	{
 		return a_xList && (a_xList->HasType(RE::ExtraDataType::kWorn) || a_xList->HasType(RE::ExtraDataType::kWornLeft));
@@ -293,7 +314,7 @@ namespace
 		if (const auto changes = a_actor->GetInventoryChanges(); changes && changes->entryList) {
 			for (const auto entry : *changes->entryList) {
 				const auto object = entry ? entry->GetObject() : nullptr;
-				if (!object || !object->IsArmor() || !entry->extraLists) {
+				if (!object || !object->IsArmor() || !IsTradeableGear(object) || !entry->extraLists) {
 					continue;
 				}
 				for (const auto xList : *entry->extraLists) {
@@ -324,7 +345,18 @@ namespace
 	{
 		std::scoped_lock lock(g_lock);
 		const auto       it = g_worn.find(a_actorID);
-		return it != g_worn.end() ? it->second : std::vector<RE::FormID>{};
+		if (it == g_worn.end()) {
+			return {};
+		}
+		// Filtered here too, so sets saved by 1.0.1 or older with hidden items in them are cleaned up.
+		std::vector<RE::FormID> bases;
+		for (const auto id : it->second) {
+			const auto form = RE::TESForm::LookupByID(id);
+			if (!form || IsTradeableGear(form)) {
+				bases.push_back(id);
+			}
+		}
+		return bases;
 	}
 
 	bool IsWornByInventory(RE::Actor* a_actor, RE::TESBoundObject* a_object)
@@ -1037,17 +1069,20 @@ namespace
 			}
 			const auto actorID = a_event->newContainer;
 			const auto objectID = a_event->baseObj;
-			QueueMain([actorID, objectID]() {
+			const bool viaMenu = IsGiftMenuOpen();
+			QueueMain([actorID, objectID, viaMenu]() {
 				const auto actor = RE::TESForm::LookupByID<RE::Actor>(actorID);
 				const auto object = RE::TESForm::LookupByID<RE::TESBoundObject>(objectID);
 				if (!actor || !object || !actor->IsPlayerTeammate()) {
 					return;
 				}
+				const bool gift = viaMenu && IsTradeableGear(object);
 				if (object->IsArmor() || object->IsWeapon()) {
-					logger::info("Player gave {} to {}", Describe(object), Describe(actor));
+					logger::info("Player gave {} to {}{}", Describe(object), Describe(actor),
+						gift ? "" : viaMenu ? " (hidden item, not equipped)" : " (moved by a script, not equipped)");
 				}
 				ReleaseActor(actor);
-				if (object->IsArmor() || object->IsWeapon()) {
+				if (gift) {
 					EquipGivenCopy(actor, object);
 				}
 			});
@@ -1462,7 +1497,7 @@ namespace
 }
 
 SKSEPluginInfo(
-	.Version = REL::Version{ 1, 0, 1, 0 },
+	.Version = REL::Version{ 1, 0, 2, 0 },
 	.Name = "FollowerOutfitUnlock"sv,
 	.Author = "CorpseK"sv,
 	.RuntimeCompatibility = SKSE::VersionIndependence::AddressLibrary)
