@@ -357,13 +357,21 @@ namespace
 		if (!g_config.keepPlayer) {
 			return false;
 		}
+		// TNG may have just put a new addon skin on the race (MCM race choice). Remember the
+		// newest one, so the player gets that instead of the skin seen at startup.
+		if (IsTngSkin(base->race->skin)) {
+			g_raceTngSkin[base->race] = base->race->skin;
+		}
 		auto it = g_raceTngSkin.find(base->race);
 		// Only replace an empty skin: a custom (non-TNG) player skin belongs to TNG to handle.
 		if (it == g_raceTngSkin.end() || base->skin) {
 			return false;
 		}
 		base->skin = it->second;
+		RestorePlayerBody(base->skin);
 		SKSE::log::info("Player base now uses TNG skin {:08X}", it->second->GetFormID());
+		// The race skin itself goes back to the NPC version (the player has its own now).
+		StripRace(base->race);
 		return true;
 	}
 
@@ -394,7 +402,11 @@ namespace
 		}
 		if (changed) {
 			if (g_config.verbose) {
-				SKSE::log::info("Reverted TNG skin on {:08X} '{}'", a_actor->GetFormID(), a_actor->GetName());
+				if (a_actor == RE::PlayerCharacter::GetSingleton()) {
+					SKSE::log::info("Updated player skin on {:08X} '{}'", a_actor->GetFormID(), a_actor->GetName());
+				} else {
+					SKSE::log::info("Reverted TNG skin on {:08X} '{}'", a_actor->GetFormID(), a_actor->GetName());
+				}
 			}
 			if (a_refresh) {
 				Refresh3D(a_actor->GetHandle());
@@ -570,7 +582,7 @@ namespace
 }
 
 SKSEPluginInfo(
-	.Version = REL::Version{ 1, 0, 0, 0 },
+	.Version = REL::Version{ 1, 0, 1, 0 },
 	.Name = "TNGPlayerOnly"sv,
 	.Author = "CorpseK"sv,
 	.RuntimeCompatibility = SKSE::VersionIndependence::AddressLibrary)
@@ -579,7 +591,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse);
 	SetupLog();
-	SKSE::log::info("TNGPlayerOnly v1.0.0 loading (game {})", a_skse->RuntimeVersion().string());
+	SKSE::log::info("TNGPlayerOnly v1.0.1 loading (game {})", a_skse->RuntimeVersion().string());
 
 	g_config.Load();
 	SKSE::log::info("Config: enabled={} keepPlayer={} vanillaBody={} verbose={}", g_config.enabled, g_config.keepPlayer, g_config.vanillaBody,

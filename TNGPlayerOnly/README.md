@@ -83,3 +83,5 @@ On Nexus, all permission options must be open (required by GPL-3). The vanilla m
 
 - Nexus 1.0.0: public release of internal 0.2.0 (tested in-game on 1.6.1170). New: the vanilla body option turns
   itself off when the 4 meshes are missing, instead of leaving male NPC bodies invisible.
+- Test 1.0.1 (not released): the player now follows TNG's race addon choice from the MCM. Before, the player kept
+  the race skin seen at startup, so a new race addon never reached the player (also after loading a save).
