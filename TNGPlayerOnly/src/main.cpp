@@ -369,7 +369,8 @@ namespace
 		}
 		base->skin = it->second;
 		RestorePlayerBody(base->skin);
-		SKSE::log::info("Player base now uses TNG skin {:08X}", it->second->GetFormID());
+		SKSE::log::info("Player base now uses TNG skin {:08X} (race skin was {:08X})", it->second->GetFormID(),
+			base->race->skin ? base->race->skin->GetFormID() : 0);
 		// The race skin itself goes back to the NPC version (the player has its own now).
 		StripRace(base->race);
 		return true;
