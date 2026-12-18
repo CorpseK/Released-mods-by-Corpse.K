@@ -42,7 +42,7 @@ itself and logs `Missing ... -> bVanillaBodyForNPCs disabled`.
 
 ## Limits
 
-- Depends on how TNG works now (tested with TNG 4.0.6, source commit `db688f2`). If TNG changes how it distributes,
+- Depends on how TNG works now (tested with TNG 4.0.6 and 4.2.7). If TNG changes how it distributes,
   or the keyword's FormID, this plugin needs an update. The log says so if the keyword is not found.
 - TNG still **runs** for NPCs, only its result is removed. Rendering cost of addons on NPCs is gone, TNG's own work
   on every NPC 3D load is not.
@@ -53,7 +53,7 @@ itself and logs `Missing ... -> bVanillaBodyForNPCs disabled`.
 
 ## Requirements
 
-SKSE64, Address Library for SKSE Plugins, The New Gentleman (4.0.6 tested). Skyrim SE 1.5.97 and AE 1.6.x
+SKSE64, Address Library for SKSE Plugins, The New Gentleman (4.0.6 and 4.2.7 tested). Skyrim SE 1.5.97 and AE 1.6.x
 (tested on 1.6.1170; SE 1.5.97 untested). Load order does not matter (no ESP).
 
 ## Install
@@ -81,10 +81,7 @@ On Nexus, all permission options must be open (required by GPL-3). The vanilla m
 
 ## History
 
-- Nexus 1.0.0: public release of internal 0.2.0 (tested in-game on 1.6.1170). New: the vanilla body option turns
-  itself off when the 4 meshes are missing, instead of leaving male NPC bodies invisible.
-- Test 1.0.1 (not released): the player now follows TNG's race addon choice from the MCM. Before, the player kept
-  the race skin seen at startup, so a new race addon never reached the player (also after loading a save).
-- Test 1.0.2 (not released): the player keeps following the race addon after the first change too (1.0.1 only
-  helped when TNG had cleared the player's skin). Checked again when the MCM (Journal Menu) closes. An addon the
-  player picks with TNG's customization key is left alone.
+- Nexus 1.0.0: public release of internal 0.2.0 (tested in-game on 1.6.1170 with TNG 4.0.6 and 4.2.7). New: the
+  vanilla body option turns itself off when the 4 meshes are missing, instead of leaving male NPC bodies invisible.
+  The player follows the race addon chosen in TNG's MCM (before, it stayed on the addon seen at startup), unless an
+  addon was picked for the player with TNG's NPC customization key (re-checked when the MCM closes).
