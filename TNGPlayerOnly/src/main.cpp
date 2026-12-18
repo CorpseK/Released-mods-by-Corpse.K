@@ -605,7 +605,7 @@ namespace
 }
 
 SKSEPluginInfo(
-	.Version = REL::Version{ 1, 0, 1, 0 },
+	.Version = REL::Version{ 1, 0, 0, 0 },
 	.Name = "TNGPlayerOnly"sv,
 	.Author = "CorpseK"sv,
 	.RuntimeCompatibility = SKSE::VersionIndependence::AddressLibrary)
@@ -614,7 +614,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse);
 	SetupLog();
-	SKSE::log::info("TNGPlayerOnly v1.0.1 loading (game {})", a_skse->RuntimeVersion().string());
+	SKSE::log::info("TNGPlayerOnly v1.0.0 loading (game {})", a_skse->RuntimeVersion().string());
 
 	g_config.Load();
 	SKSE::log::info("Config: enabled={} keepPlayer={} vanillaBody={} verbose={}", g_config.enabled, g_config.keepPlayer, g_config.vanillaBody,
