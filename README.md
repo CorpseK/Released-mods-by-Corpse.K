@@ -8,6 +8,8 @@ Source code of my SKSE plugins released on Nexus Mods. All are licensed under th
 |---|---|---|
 | [FollowerOutfitUnlock](FollowerOutfitUnlock/) | Wear What I Gave You - Follower Outfit Unlock | 1.0.0 |
 | [ImmersiveRecruit](ImmersiveRecruit/) | Immersive Recruit | 1.0.3 |
+| [GenderShift](GenderShift/) | GenderShift | 1.0.0 (not released yet) |
+| [TNGPlayerOnly](TNGPlayerOnly/) | TNG Player Only (NSFW) | 1.0.0 (not released yet) |
 
 ## Building (Windows)
 
