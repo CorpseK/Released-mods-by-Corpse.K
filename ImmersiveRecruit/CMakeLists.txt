@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(ImmersiveRecruit VERSION 1.0.3 LANGUAGES CXX)
+project(ImmersiveRecruit VERSION 1.0.4 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -11,7 +11,7 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 # ("failed to open address library file"); this fork knows 1.7.x IDs and layouts.
 include(FetchContent)
 set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
-set(ENABLE_SKYRIM_VR OFF CACHE BOOL "" FORCE)
+# SE, AE and VR in one DLL: ENABLE_SKYRIM_VR stays at its default (ON).
 FetchContent_Declare(
 	CommonLibSSE
 	GIT_REPOSITORY https://github.com/alandtse/CommonLibVR.git

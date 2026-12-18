@@ -457,7 +457,7 @@ namespace
 }
 
 SKSEPluginInfo(
-	.Version = REL::Version{ 1, 0, 3, 0 },
+	.Version = REL::Version{ 1, 0, 4, 0 },
 	.Name = "ImmersiveRecruit"sv,
 	.Author = "CorpseK"sv,
 	.RuntimeCompatibility = SKSE::VersionIndependence::AddressLibrary)
@@ -466,7 +466,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse);
 	SetupLog();
-	SKSE::log::info("ImmersiveRecruit v1.0.3 loading (game {})", a_skse->RuntimeVersion().string());
+	SKSE::log::info("ImmersiveRecruit v1.0.4 loading (game {})", a_skse->RuntimeVersion().string());
 
 	SKSE::GetMessagingInterface()->RegisterListener(OnMessage);
 	return true;

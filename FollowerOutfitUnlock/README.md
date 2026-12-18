@@ -9,7 +9,7 @@ what you give them, even after you part ways.
 
 - **Tradeable default outfit**: talk to a follower (or load a save with followers) and their outfit pieces show up
   in the trade menu. Take them, swap them, sell them.
-- **They wear your copy**: give a follower an enchanted or tempered copy of something they are already wearing and
+- **They wear your copy**: give a follower (through the trade menu) an enchanted or tempered copy of something they are already wearing and
   they put on exactly that copy, instead of ignoring it because the base item is the same.
 - **No outfit resets**: the game no longer puts the original outfit back on when you change cells.
 - **Dressed after dismissal**: the armor a follower wears while following you is remembered. Non-followers normally
@@ -46,13 +46,15 @@ what you give them, even after you part ways.
   nothing to re-add. Uninstalling the DLL brings the original outfits back.
 - Released followers and their remembered armor sets are stored in the SKSE co-save.
 - All inventory work runs on the game's main thread.
-- No hard-coded Address Library IDs: only CommonLibSSE-NG APIs and the `PlayerCharacter::Update` vtable slot.
+- No hard-coded Address Library IDs: only CommonLibSSE-NG APIs and the `PlayerCharacter::Update` vtable slot
+  (0xAD on SE/AE, 0xAF on VR).
 
 ## Requirements
 
-- Skyrim SE 1.5.97, AE 1.6.x or AE 1.7.x (tested on 1.6.1170)
+- Skyrim SE 1.5.97, AE 1.6.x, AE 1.7.x (tested on 1.6.1170) or Skyrim VR 1.4.15 (from 1.0.1, not tested in-game yet)
 - No other mod required. Skystone Castle, SexLab and Diary of Mine are only looked up when installed.
-- SKSE and Address Library for SKSE Plugins for your game version
+- SKSE and Address Library for SKSE Plugins for your game version (on VR: SKSEVR and
+  [VR Address Library for SKSEVR](https://www.nexusmods.com/skyrimspecialedition/mods/58101))
 
 ## Notes
 
@@ -80,6 +82,11 @@ starts with `FollowerOutfitUnlock v1-0-0-0`; older internal builds show `v1-1-0-
 
 ## History
 
+- Nexus 1.0.2: only gear given through the trade / gift / barter menu is equipped; items moved by scripts (possession,
+  stripping, storage mods) are left alone. Hidden items (non-playable or nameless: skins, tokens, body proxies) are
+  never remembered or put back on; sets saved by older versions are cleaned up on load.
+- Nexus 1.0.1: Skyrim VR support (one DLL for SE, AE and VR). 1.0.0 was built without VR, so on VR the
+  outfit never showed up in the trade menu.
 - Nexus 1.0.0: public release of 1.1.0 (plugin version reset to 1.0.0).
 - 1.1.0: generic undress detection (bath/pool scripts of any mod, effect names/EditorIDs with more words), stops
   the undress / re-dress fight after 4 passes until the NPC changes cell.
