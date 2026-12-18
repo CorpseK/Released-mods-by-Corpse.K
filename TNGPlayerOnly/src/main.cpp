@@ -344,6 +344,10 @@ namespace
 		return changed;
 	}
 
+	// The TNG skin we gave the player from its race (as opposed to an addon the player picked
+	// for itself with TNG's customization key, which TNG puts on the player directly).
+	RE::TESObjectARMO* g_playerAutoSkin = nullptr;
+
 	bool EnsurePlayer()
 	{
 		auto* pc = RE::PlayerCharacter::GetSingleton();
@@ -351,29 +355,32 @@ namespace
 		if (!base || !base->race) {
 			return false;
 		}
-		if (IsTngSkin(base->skin)) {
-			return RestorePlayerBody(base->skin);
-		}
-		if (!g_config.keepPlayer) {
-			return false;
-		}
-		// TNG may have just put a new addon skin on the race (MCM race choice). Remember the
-		// newest one, so the player gets that instead of the skin seen at startup.
+		// TNG puts a new addon skin on the race when the race addon changes in the MCM.
+		// Remember the newest one; the race itself goes back to the NPC version below.
 		if (IsTngSkin(base->race->skin)) {
 			g_raceTngSkin[base->race] = base->race->skin;
 		}
-		auto it = g_raceTngSkin.find(base->race);
-		// Only replace an empty skin: a custom (non-TNG) player skin belongs to TNG to handle.
-		if (it == g_raceTngSkin.end() || base->skin) {
-			return false;
+		bool changed = false;
+		const bool followsRace = !base->skin || base->skin == g_playerAutoSkin;
+		if (IsTngSkin(base->skin) && !followsRace) {
+			changed = RestorePlayerBody(base->skin);  // the player's own addon choice
+		} else if (!base->skin || followsRace) {
+			auto it = g_raceTngSkin.find(base->race);
+			if (g_config.keepPlayer && it != g_raceTngSkin.end() && base->skin != it->second) {
+				SKSE::log::info("Player base now uses TNG skin {:08X} (was {:08X}, race skin {:08X})",
+					it->second->GetFormID(), base->skin ? base->skin->GetFormID() : 0,
+					base->race->skin ? base->race->skin->GetFormID() : 0);
+				base->skin = it->second;
+				g_playerAutoSkin = it->second;
+				changed = true;
+			}
+			if (IsTngSkin(base->skin)) {
+				changed |= RestorePlayerBody(base->skin);
+			}
 		}
-		base->skin = it->second;
-		RestorePlayerBody(base->skin);
-		SKSE::log::info("Player base now uses TNG skin {:08X} (race skin was {:08X})", it->second->GetFormID(),
-			base->race->skin ? base->race->skin->GetFormID() : 0);
-		// The race skin itself goes back to the NPC version (the player has its own now).
-		StripRace(base->race);
-		return true;
+		// A custom (non-TNG) player skin belongs to TNG to handle.
+		changed |= StripRace(base->race);
+		return changed;
 	}
 
 	void Refresh3D(RE::ObjectRefHandle a_handle)
@@ -431,6 +438,7 @@ namespace
 			if (auto* pcBase = RE::TESForm::LookupByID<RE::TESNPC>(0x7); pcBase && pcBase->race && !pcBase->skin) {
 				if (auto it = g_raceTngSkin.find(pcBase->race); it != g_raceTngSkin.end()) {
 					pcBase->skin = it->second;
+					g_playerAutoSkin = it->second;
 				}
 			}
 		}
@@ -484,6 +492,7 @@ namespace
 	}
 
 	class EventSink :
+		public RE::BSTEventSink<RE::MenuOpenCloseEvent>,
 		public RE::BSTEventSink<RE::TESEquipEvent>,
 		public RE::BSTEventSink<RE::TESObjectLoadedEvent>,
 		public RE::BSTEventSink<RE::TESSwitchRaceCompleteEvent>
@@ -493,6 +502,16 @@ namespace
 		{
 			static EventSink singleton;
 			return &singleton;
+		}
+
+		// TNG's MCM lives in the Journal Menu: after it closes, apply a new race addon to the player.
+		RE::BSEventNotifyControl ProcessEvent(const RE::MenuOpenCloseEvent* a_event,
+			RE::BSTEventSource<RE::MenuOpenCloseEvent>*) override
+		{
+			if (a_event && !a_event->opening && a_event->menuName == RE::JournalMenu::MENU_NAME) {
+				DeferFix(RE::PlayerCharacter::GetSingleton());
+			}
+			return RE::BSEventNotifyControl::kContinue;
 		}
 
 		RE::BSEventNotifyControl ProcessEvent(const RE::TESEquipEvent* a_event,
@@ -559,6 +578,9 @@ namespace
 		holder->AddEventSink<RE::TESEquipEvent>(EventSink::GetSingleton());
 		holder->AddEventSink<RE::TESObjectLoadedEvent>(EventSink::GetSingleton());
 		holder->AddEventSink<RE::TESSwitchRaceCompleteEvent>(EventSink::GetSingleton());
+		if (auto* ui = RE::UI::GetSingleton()) {
+			ui->AddEventSink<RE::MenuOpenCloseEvent>(EventSink::GetSingleton());
+		}
 		SKSE::log::info("TNGPlayerOnly ready");
 	}
 
@@ -583,7 +605,7 @@ namespace
 }
 
 SKSEPluginInfo(
-	.Version = REL::Version{ 1, 0, 1, 0 },
+	.Version = REL::Version{ 1, 0, 2, 0 },
 	.Name = "TNGPlayerOnly"sv,
 	.Author = "CorpseK"sv,
 	.RuntimeCompatibility = SKSE::VersionIndependence::AddressLibrary)
@@ -592,7 +614,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse);
 	SetupLog();
-	SKSE::log::info("TNGPlayerOnly v1.0.1 loading (game {})", a_skse->RuntimeVersion().string());
+	SKSE::log::info("TNGPlayerOnly v1.0.2 loading (game {})", a_skse->RuntimeVersion().string());
 
 	g_config.Load();
 	SKSE::log::info("Config: enabled={} keepPlayer={} vanillaBody={} verbose={}", g_config.enabled, g_config.keepPlayer, g_config.vanillaBody,

@@ -85,3 +85,6 @@ On Nexus, all permission options must be open (required by GPL-3). The vanilla m
   itself off when the 4 meshes are missing, instead of leaving male NPC bodies invisible.
 - Test 1.0.1 (not released): the player now follows TNG's race addon choice from the MCM. Before, the player kept
   the race skin seen at startup, so a new race addon never reached the player (also after loading a save).
+- Test 1.0.2 (not released): the player keeps following the race addon after the first change too (1.0.1 only
+  helped when TNG had cleared the player's skin). Checked again when the MCM (Journal Menu) closes. An addon the
+  player picks with TNG's customization key is left alone.
