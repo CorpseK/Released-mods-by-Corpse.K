@@ -53,7 +53,7 @@ itself and logs `Missing ... -> bVanillaBodyForNPCs disabled`.
 
 ## Requirements
 
-SKSE64, Address Library for SKSE Plugins, The New Gentleman (4.0.6 and 4.2.7 tested). Skyrim SE 1.5.97 and AE 1.6.x
+SKSE64, Address Library for SKSE Plugins, The New Gentleman (4.0.6 and 4.2.7 tested). Skyrim SE 1.5.97, AE 1.6.x/1.7.x and VR
 (tested on 1.6.1170; SE 1.5.97 untested). Load order does not matter (no ESP).
 
 ## Install
@@ -85,3 +85,5 @@ On Nexus, all permission options must be open (required by GPL-3). The vanilla m
   vanilla body option turns itself off when the 4 meshes are missing, instead of leaving male NPC bodies invisible.
   The player follows the race addon chosen in TNG's MCM (before, it stayed on the addon seen at startup), unless an
   addon was picked for the player with TNG's NPC customization key (re-checked when the MCM closes).
+  One DLL for SE, AE and VR (TNG hooks Load3D at the same vtable slot 0x6A on VR). VR needs the VR Address Library
+  and is untested.

@@ -457,7 +457,7 @@ namespace
 		}
 	}
 
-	// --- Hook: Character::Load3D (vtable 0x6A), installed after TNG's -----------
+	// --- Hook: Character::Load3D (vtable 0x6A on SE, AE and VR, same as TNG), installed after TNG's ---
 	namespace Load3DHook
 	{
 		RE::NiAVObject* thunk(RE::Character* a_actor, bool a_backgroundLoading);
