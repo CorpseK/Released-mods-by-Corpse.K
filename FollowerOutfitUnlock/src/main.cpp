@@ -10,7 +10,7 @@
 //
 // Released actors and remembered sets are kept in the SKSE co-save.
 // No hard-coded Address Library IDs: only CommonLib APIs and the PlayerCharacter vtable
-// (Update, slot 0xAD), so runtime support comes from CommonLib (SE, AE 1.6 and 1.7).
+// (Update: slot 0xAD on SE/AE, 0xAF on VR), so runtime support comes from CommonLib (SE, AE 1.6/1.7, VR).
 
 #include "RE/Skyrim.h"
 #include "SKSE/SKSE.h"
@@ -1313,9 +1313,12 @@ namespace
 
 	void InstallMainThreadHook()
 	{
+		// VR adds two virtuals before Update (TESObjectREFR::AttachWeapon at 0x82 and
+		// Actor::ModifyRotationZ at 0xA6), so Update moves from 0xAD to 0xAF there.
+		const std::size_t               index = REL::Module::IsVR() ? 0xAF : 0xAD;
 		REL::Relocation<std::uintptr_t> vtbl{ RE::VTABLE_PlayerCharacter[0] };
-		PlayerUpdateHook::func = vtbl.write_vfunc(0xAD, PlayerUpdateHook::thunk);
-		logger::info("Hooked PlayerCharacter::Update for main-thread work");
+		PlayerUpdateHook::func = vtbl.write_vfunc(index, PlayerUpdateHook::thunk);
+		logger::info("Hooked PlayerCharacter::Update (vtable slot {:#X}) for main-thread work", index);
 	}
 
 	// ---- Co-save ----------------------------------------------------------------------------
@@ -1459,7 +1462,7 @@ namespace
 }
 
 SKSEPluginInfo(
-	.Version = REL::Version{ 1, 0, 0, 0 },
+	.Version = REL::Version{ 1, 0, 1, 0 },
 	.Name = "FollowerOutfitUnlock"sv,
 	.Author = "CorpseK"sv,
 	.RuntimeCompatibility = SKSE::VersionIndependence::AddressLibrary)
