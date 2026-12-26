@@ -82,6 +82,8 @@ starts with `FollowerOutfitUnlock v1-0-0-0`; older internal builds show `v1-1-0-
 
 ## History
 
+- 1.0.2 (test): items taken from a follower in trade that are owned by that follower no longer show as stolen;
+  the log names the owner of any item taken from a follower that is owned by someone else.
 - Nexus 1.0.1: Skyrim VR support (one DLL for SE, AE and VR). 1.0.0 was built without VR, so on VR the
   outfit never showed up in the trade menu.
 - Nexus 1.0.0: public release of 1.1.0 (plugin version reset to 1.0.0).

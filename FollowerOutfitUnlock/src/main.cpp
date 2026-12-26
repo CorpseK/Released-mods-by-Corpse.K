@@ -1021,6 +1021,43 @@ namespace
 
 	// ---- Event sinks ------------------------------------------------------------------------
 
+	// Items taken from a follower in the trade menu sometimes came out marked stolen: they carried an
+	// ownership record naming the follower. Taking a teammate's own items is not theft, so drop that record
+	// (only when the owner is that follower; items owned by anyone else stay stolen) and log what was found.
+	void ClearFollowerOwnership(RE::FormID a_fromID, RE::FormID a_objectID)
+	{
+		const auto actor = RE::TESForm::LookupByID<RE::Actor>(a_fromID);
+		const auto object = RE::TESForm::LookupByID<RE::TESBoundObject>(a_objectID);
+		const auto player = RE::PlayerCharacter::GetSingleton();
+		if (!actor || !object || !player || !actor->IsPlayerTeammate()) {
+			return;
+		}
+		const auto base = actor->GetActorBase();
+		const auto changes = player->GetInventoryChanges();
+		if (!changes || !changes->entryList) {
+			return;
+		}
+		for (const auto entry : *changes->entryList) {
+			if (!entry || entry->GetObject() != object || !entry->extraLists) {
+				continue;
+			}
+			for (const auto xList : *entry->extraLists) {
+				const auto owner = xList ? xList->GetOwner() : nullptr;
+				if (!owner || owner == player || owner == player->GetActorBase()) {
+					continue;
+				}
+				if (owner == base || owner == actor) {
+					xList->RemoveByType(RE::ExtraDataType::kOwnership);
+					logger::info("Took {} from {}: cleared ownership by the follower (would show as stolen)",
+						Describe(object), Describe(actor));
+				} else {
+					logger::info("Took {} from {}: owned by {} (type {}), left as is", Describe(object), Describe(actor),
+						Describe(owner), static_cast<int>(owner->GetFormType()));
+				}
+			}
+		}
+	}
+
 	class ContainerSink : public RE::BSTEventSink<RE::TESContainerChangedEvent>
 	{
 	public:
@@ -1032,7 +1069,16 @@ namespace
 
 		RE::BSEventNotifyControl ProcessEvent(const RE::TESContainerChangedEvent* a_event, RE::BSTEventSource<RE::TESContainerChangedEvent>*) override
 		{
-			if (!a_event || a_event->oldContainer != kPlayerID || a_event->newContainer == 0 || a_event->itemCount <= 0) {
+			if (!a_event || a_event->itemCount <= 0) {
+				return RE::BSEventNotifyControl::kContinue;
+			}
+			if (a_event->newContainer == kPlayerID && a_event->oldContainer != 0 && a_event->oldContainer != kPlayerID) {
+				const auto fromID = a_event->oldContainer;
+				const auto takenID = a_event->baseObj;
+				QueueMain([fromID, takenID]() { ClearFollowerOwnership(fromID, takenID); });
+				return RE::BSEventNotifyControl::kContinue;
+			}
+			if (a_event->oldContainer != kPlayerID || a_event->newContainer == 0) {
 				return RE::BSEventNotifyControl::kContinue;
 			}
 			const auto actorID = a_event->newContainer;
@@ -1462,7 +1508,7 @@ namespace
 }
 
 SKSEPluginInfo(
-	.Version = REL::Version{ 1, 0, 1, 0 },
+	.Version = REL::Version{ 1, 0, 2, 0 },
 	.Name = "FollowerOutfitUnlock"sv,
 	.Author = "CorpseK"sv,
 	.RuntimeCompatibility = SKSE::VersionIndependence::AddressLibrary)
