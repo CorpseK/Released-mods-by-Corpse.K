@@ -69,7 +69,7 @@ type `GetBaseObject` (or use More Informative Console). Drop the load order pref
 becomes `Skyrim.esm|0x012345`. For ESL plugins (`FExxxyyy`) use the last 3 digits.
 
 To exclude every member of a faction, add the faction under `[ExcludeFactions]` in the same format. This is for mods
-that manage NPCs with their own system (captives, custom followers...). It is checked each time you talk to the NPC, so
+that manage NPCs with their own system. It is checked each time you talk to the NPC, so
 they become recruitable again after leaving the faction. Members that were already recruitable are taken out of
 `PotentialFollowerFaction`, except while they are following you. A plugin that is not installed is ignored (logged).
 
