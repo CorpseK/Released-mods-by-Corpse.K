@@ -23,6 +23,7 @@
 #include <string>
 #include <thread>
 #include <unordered_set>
+#include <vector>
 
 // Windows API headers must come after CommonLib.
 #include <Windows.h>
@@ -73,6 +74,7 @@ namespace
 		bool skipHostile = true;
 		bool verbose = false;
 		std::unordered_set<RE::FormID> exclude;  // base NPC IDs: never touched
+		std::vector<RE::TESFaction*> excludeFactions;  // members are not recruitable while in them
 
 		// [Follower] - applied once an NPC actually follows the player.
 		bool scaleWithPlayer = true;   // same as NFF's "setlevel 1000 0 1 0"
@@ -91,9 +93,10 @@ namespace
 		}
 
 		// Section lines look like: AnyName=Plugin.esp|0x00ABCD (load-order independent local form ID).
-		static std::unordered_set<RE::FormID> ReadNPCList(const char* a_section)
+		template <class T>
+		static std::vector<T*> ReadFormList(const char* a_section)
 		{
-			std::unordered_set<RE::FormID> result;
+			std::vector<T*> result;
 			const auto path = Path();
 			std::vector<char> buf(32 * 1024);
 			const auto len =
@@ -121,17 +124,17 @@ namespace
 					SKSE::log::warn("[{}] bad form ID in '{}'", a_section, line);
 					continue;
 				}
-				auto* npc = dh ? dh->LookupForm<RE::TESNPC>(localID & 0x00FFFFFF, plugin) : nullptr;
-				if (!npc) {
+				auto* form = dh ? dh->LookupForm<T>(localID & 0x00FFFFFF, plugin) : nullptr;
+				if (!form) {
 					// ESL local IDs are only 12 bits.
-					npc = dh ? dh->LookupForm<RE::TESNPC>(localID & 0x00000FFF, plugin) : nullptr;
+					form = dh ? dh->LookupForm<T>(localID & 0x00000FFF, plugin) : nullptr;
 				}
-				if (!npc) {
-					SKSE::log::warn("[{}] NPC not found: {}|{:X}", a_section, plugin, localID);
+				if (!form) {
+					SKSE::log::warn("[{}] not found: {}|{:X}", a_section, plugin, localID);
 					continue;
 				}
-				result.insert(npc->GetFormID());
-				SKSE::log::info("[{}] {} ({:08X})", a_section, npc->GetName(), npc->GetFormID());
+				result.push_back(form);
+				SKSE::log::info("[{}] {} ({:08X})", a_section, form->GetName(), form->GetFormID());
 			}
 			return result;
 		}
@@ -144,7 +147,10 @@ namespace
 			skipChildren = GetPrivateProfileIntA("General", "bSkipChildren", skipChildren ? 1 : 0, path.c_str()) != 0;
 			skipHostile = GetPrivateProfileIntA("General", "bSkipHostile", skipHostile ? 1 : 0, path.c_str()) != 0;
 			verbose = GetPrivateProfileIntA("General", "bVerboseLog", verbose ? 1 : 0, path.c_str()) != 0;
-			exclude = ReadNPCList("Exclude");
+			for (const auto* npc : ReadFormList<RE::TESNPC>("Exclude")) {
+				exclude.insert(npc->GetFormID());
+			}
+			excludeFactions = ReadFormList<RE::TESFaction>("ExcludeFactions");
 
 			scaleWithPlayer = GetPrivateProfileIntA("Follower", "bScaleWithPlayer", 1, path.c_str()) != 0;
 			levelMultPercent =
@@ -161,6 +167,7 @@ namespace
 
 	Config g_config;
 	RE::TESFaction* g_potentialFollower = nullptr;
+	RE::TESFaction* g_currentFollower = nullptr;
 	RE::ObjectRefHandle g_lastSpeaker;
 
 	// Relationship rank of a_npc toward the player, Papyrus scale. 0 if no record.
@@ -171,6 +178,31 @@ namespace
 			rel = RE::BGSRelationship::GetRelationship(a_playerBase, a_npc);
 		}
 		return rel ? ToPapyrusRank(rel->level.get()) : 0;
+	}
+
+	// The first [ExcludeFactions] faction the actor is in, or nullptr.
+	RE::TESFaction* GetExcludedFaction(const RE::Actor* a_actor)
+	{
+		for (auto* faction : g_config.excludeFactions) {
+			if (a_actor->IsInFaction(faction)) {
+				return faction;
+			}
+		}
+		return nullptr;
+	}
+
+	// Members of an [ExcludeFactions] faction must not be recruitable, even if they were made
+	// recruitable before joining it. A follower who is with the player right now keeps the faction,
+	// so follower dialogue and frameworks are not disturbed mid-follow.
+	void MakeNotRecruitable(RE::Actor* a_actor)
+	{
+		if (!a_actor->IsInFaction(g_potentialFollower) ||
+			(g_currentFollower && a_actor->GetFactionRank(g_currentFollower, false) >= 0)) {
+			return;
+		}
+		a_actor->RemoveFromFaction(g_potentialFollower);
+		SKSE::log::info("{} ({:08X}) removed from PotentialFollowerFaction (in an excluded faction)", a_actor->GetName(),
+			a_actor->GetFormID());
 	}
 
 	// --- Followers: scale with the player + protected ---------------------------
@@ -192,7 +224,7 @@ namespace
 			return;
 		}
 		auto* npc = a_actor->GetActorBase();
-		if (!npc || g_config.exclude.contains(npc->GetFormID())) {
+		if (!npc || g_config.exclude.contains(npc->GetFormID()) || GetExcludedFaction(a_actor)) {
 			return;
 		}
 		if (g_config.onlyUnique && !npc->IsUnique()) {
@@ -287,6 +319,10 @@ namespace
 				if (auto* lists = RE::ProcessLists::GetSingleton()) {
 					for (auto& handle : lists->highActorHandles) {
 						auto actor = handle.get();
+						if (actor && GetExcludedFaction(actor.get())) {
+							MakeNotRecruitable(actor.get());
+							continue;
+						}
 						StrengthenFollower(actor.get());
 					}
 				}
@@ -313,6 +349,14 @@ namespace
 			if (g_config.verbose) {
 				SKSE::log::info("{} ({:08X}) is in [Exclude]", name, baseID);
 			}
+			return;
+		}
+		if (const auto* faction = GetExcludedFaction(a_actor)) {
+			if (g_config.verbose) {
+				SKSE::log::info("{} ({:08X}) is in excluded faction {} ({:08X})", name, baseID, faction->GetName(),
+					faction->GetFormID());
+			}
+			MakeNotRecruitable(a_actor);
 			return;
 		}
 		if (a_actor->IsInFaction(g_potentialFollower)) {
@@ -435,10 +479,12 @@ namespace
 			SKSE::log::error("PotentialFollowerFaction (Skyrim.esm 0005C84D) not found - mod disabled");
 			return;
 		}
+		g_currentFollower = RE::TESDataHandler::GetSingleton()->LookupForm<RE::TESFaction>(0x05C84E, "Skyrim.esm"sv);
 
 		g_config.Load();
-		SKSE::log::info("Config: minRank={} notify={} skipChildren={} skipHostile={} exclude={}",
-			g_config.minRank, g_config.notify, g_config.skipChildren, g_config.skipHostile, g_config.exclude.size());
+		SKSE::log::info("Config: minRank={} notify={} skipChildren={} skipHostile={} exclude={} excludeFactions={}",
+			g_config.minRank, g_config.notify, g_config.skipChildren, g_config.skipHostile, g_config.exclude.size(),
+			g_config.excludeFactions.size());
 		SKSE::log::info(
 			"Follower: scale={} mult={}% keepLevelAsMin={} maxLevel={} removeLevelCap={} protection={} onlyUnique={}",
 			g_config.scaleWithPlayer, g_config.levelMultPercent, g_config.keepLevelAsMin, g_config.maxLevel,
@@ -457,7 +503,7 @@ namespace
 }
 
 SKSEPluginInfo(
-	.Version = REL::Version{ 1, 0, 4, 0 },
+	.Version = REL::Version{ 1, 0, 5, 0 },
 	.Name = "ImmersiveRecruit"sv,
 	.Author = "CorpseK"sv,
 	.RuntimeCompatibility = SKSE::VersionIndependence::AddressLibrary)
@@ -466,7 +512,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse);
 	SetupLog();
-	SKSE::log::info("ImmersiveRecruit v1.0.4 loading (game {})", a_skse->RuntimeVersion().string());
+	SKSE::log::info("ImmersiveRecruit v1.0.5 loading (game {})", a_skse->RuntimeVersion().string());
 
 	SKSE::GetMessagingInterface()->RegisterListener(OnMessage);
 	return true;
