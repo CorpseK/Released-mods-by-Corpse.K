@@ -68,7 +68,8 @@ Add a line under `[Exclude]`: `AnyName=Plugin.esp|0xFormID`. To get the form ID,
 type `GetBaseObject` (or use More Informative Console). Drop the load order prefix: `0A012345` from `Skyrim.esm`
 becomes `Skyrim.esm|0x012345`. For ESL plugins (`FExxxyyy`) use the last 3 digits.
 
-To exclude every member of a faction, add the faction under `[ExcludeFactions]` in the same format. This is for mods
+To exclude every member of a faction, add the faction under `[ExcludeFactions]` in the same format, e.g.
+`ThievesGuildFaction=Skyrim.esm|0x029DA9`. This is for mods
 that manage NPCs with their own system. It is checked each time you talk to the NPC, so
 they become recruitable again after leaving the faction. Members that were already recruitable are taken out of
 `PotentialFollowerFaction`, except while they are following you. A plugin that is not installed is ignored (logged).
@@ -99,7 +100,7 @@ Source: https://github.com/CorpseK/Released-mods-by-Corpse.K/tree/main/Immersive
 Versions follow Nexus. Older builds used internal numbers: Nexus 1.0.3 = internal 1.2.0, Nexus 1.0.2 = internal 1.1.0;
 entries below 1.0.2 are internal numbers.
 
-- 1.0.5 (test, not released): `[ExcludeFactions]`: members of these factions cannot be recruited.
+- 1.0.5: `[ExcludeFactions]` in the INI: members of these factions cannot be recruited.
 - 1.0.4: Skyrim VR support (one DLL for SE, AE and VR).
 - 1.0.3 (internal 1.2.0): Choose Protected or Essential for followers (`iProtection`, replaces `bProtected`; old INIs keep working).
   FOMOD installer.
