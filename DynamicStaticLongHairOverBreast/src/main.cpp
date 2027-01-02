@@ -863,10 +863,11 @@ namespace
 	RE::ActorHandle FindTarget()
 	{
 		if (const auto pick = RE::CrosshairPickData::GetSingleton())
-			for (const auto& handle : { pick->targetActor, pick->target })
-				if (const auto ref = handle.get())
-					if (const auto actor = ref->As<RE::Actor>())
-						return actor->GetHandle();
+			for (const auto& handles : { pick->targetActor, pick->target })
+				for (int i = 0; i < (REL::Module::IsVR() ? 3 : 1); ++i)  // VR: left hand, right hand, headset
+					if (const auto ref = handles[i].get())
+						if (const auto actor = ref->As<RE::Actor>())
+							return actor->GetHandle();
 		return {};
 	}
 
@@ -1039,7 +1040,8 @@ SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 	LoadSettings();
 
 	REL::Relocation<std::uintptr_t> vtbl{ RE::VTABLE_PlayerCharacter[0] };
-	PlayerUpdate::func = vtbl.write_vfunc(0xAD, PlayerUpdate::thunk);
+	// VR has two more virtuals before Update
+	PlayerUpdate::func = vtbl.write_vfunc(REL::Module::IsVR() ? 0xAF : 0xAD, PlayerUpdate::thunk);
 
 	const auto serialization = SKSE::GetSerializationInterface();
 	serialization->SetUniqueID(kSerializationID);
