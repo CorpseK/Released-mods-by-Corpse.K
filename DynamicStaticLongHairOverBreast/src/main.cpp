@@ -1028,7 +1028,7 @@ namespace
 }
 
 SKSEPluginInfo(
-	.Version = REL::Version{ 0, 7, 0, 0 },
+	.Version = REL::Version{ 1, 0, 0, 0 },
 	.Name = "DynamicStaticLongHairOverBreast"sv,
 	.Author = "CorpseK"sv,
 	.RuntimeCompatibility = SKSE::VersionIndependence::AddressLibrary)
