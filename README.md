@@ -6,6 +6,7 @@ Source code of my SKSE plugins released on Nexus Mods. All are licensed under th
 
 | Folder | Nexus name | Version |
 |---|---|---|
+| [DynamicStaticLongHairOverBreast](DynamicStaticLongHairOverBreast/) | Dynamic Static Long Hair Over Breast | 0.7.0 |
 | [FollowerOutfitUnlock](FollowerOutfitUnlock/) | Wear What I Gave You - Follower Outfit Unlock | 1.0.0 |
 | [ImmersiveRecruit](ImmersiveRecruit/) | Immersive Recruit | 1.0.5 |
 | [TNGPlayerOnly](TNGPlayerOnly/) | TNG Player Only (NSFW) | 1.0.0 |
