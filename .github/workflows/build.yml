@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mod: [FollowerOutfitUnlock, ImmersiveRecruit, TNGPlayerOnly]
+        mod: [DynamicStaticLongHairOverBreast, FollowerOutfitUnlock, ImmersiveRecruit, TNGPlayerOnly]
     env:
       VCPKG_COMMIT: 5d4a3dc90c0b3773f3bac81bf41297b54328f471
       VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg-bincache
@@ -59,6 +59,7 @@ jobs:
             Copy-Item "$mod/build/Release/$mod.dll" out/SKSE/Plugins/
             if (Test-Path "$mod/$mod.ini") { Copy-Item "$mod/$mod.ini" out/SKSE/Plugins/ }
             Copy-Item LICENSE "out/SKSE/Plugins/$mod-LICENSE.txt"
+            if (Test-Path "$mod/THIRD-PARTY.txt") { Copy-Item "$mod/THIRD-PARTY.txt" "out/SKSE/Plugins/$mod-THIRD-PARTY.txt" }
           }
 
       - uses: actions/upload-artifact@v6
